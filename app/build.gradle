@@ -1,0 +1,112 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// ---------------------------------------------------------------------------
+// Нативная часть НЕ собирается Gradle'ом.
+//
+// Готовый libstandoffcv.so лежит в app/src/main/jniLibs/<abi>/ — это стандартное
+// место, которое понимают все сборщики: Gradle, AIDE, Termux.
+//
+// Пересобрать библиотеку из C++ (нужен NDK r26+ и любой ПК):
+//     NDK=/path/to/android-ndk-r26d ./tools/build_native.sh
+// Скрипт положит свежий .so сразу в jniLibs.
+//
+// Почему убрана связка externalNativeBuild/CMake: при ней часть сборщиков
+// (в частности AIDE) не запускает CMake, но и jniLibs не подхватывает
+// нестандартные папки — в итоге APK собирался без нативной библиотеки и тихо
+// съезжал на медленный Kotlin-фолбэк. Один источник .so — одна папка.
+// ---------------------------------------------------------------------------
+
+android {
+    namespace 'com.standoffcv'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.standoffcv"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+
+        // Только реальные ABI телефонов. Без этого в APK приезжают x86/x86_64
+        // версии libtensorflowlite_jni.so из AAR — это ~9.5 МБ, которые на
+        // телефоне никогда не используются.
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    kotlinOptions {
+        jvmTarget = '11'
+    }
+
+    androidResources {
+        noCompress += ['tflite', 'onnx']
+    }
+
+    packaging {
+        jniLibs {
+            // QNN EP plugin регистрируется через абсолютный путь из nativeLibraryDir.
+            // Извлечение .so гарантирует, что plugin AAR доступен как обычный файл.
+            useLegacyPackaging true
+            // libtensorflowlite_jni.so лежит в jniLibs и одновременно приезжает
+            // из AAR tensorflow-lite. Файлы идентичные — оставляем один.
+            pickFirsts += ['**/libtensorflowlite_jni.so']
+        }
+    }
+}
+
+// Некоторые сборщики (например AIDE) плохо разрешают транзитивные версии и
+// могут притащить две разные копии одной androidx-библиотеки. Тогда aapt падает
+// с «Attribute "android:alpha" has already been defined» — атрибут объявлен
+// дважды. Фиксируем версии, чтобы дубль был невозможен.
+configurations.all {
+    resolutionStrategy {
+        force 'androidx.core:core:1.12.0'
+        force 'androidx.core:core-ktx:1.12.0'
+        force 'androidx.appcompat:appcompat:1.6.1'
+        force 'androidx.appcompat:appcompat-resources:1.6.1'
+        force 'androidx.lifecycle:lifecycle-runtime:2.7.0'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
+
+    // com.google.android.material убран: в проекте нет ни одного Material-виджета
+    // и ни одной Material-темы, а библиотека тянет сотни ресурсов и атрибутов —
+    // лишнее время сборки и лишний риск конфликтов в aapt.
+
+    // TensorFlow Lite.
+    // Основной путь работает через C API из libtensorflowlite_jni.so,
+    // но Java-классы тоже нужны: на них держится запасной Kotlin-путь
+    // (LegacyDetector), если нативная библиотека не загрузилась.
+    implementation 'org.tensorflow:tensorflow-lite:2.14.0'
+
+    // ONNX Runtime + Qualcomm QNN Execution Provider.
+    // QNN EP 2.5.0 собран с ORT 1.26.0 / QAIRT 2.49.40.
+    // В Maven Central опубликован qnn-runtime 2.49.0 (не 2.49.40), поэтому
+    // совместимость именно этого runtime с конкретным EPContext-файлом
+    // должна быть подтверждена на целевом устройстве.
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.26.0'
+    implementation 'com.qualcomm.qti:onnxruntime-android-qnn:2.5.0'
+    implementation 'com.qualcomm.qti:qnn-runtime:2.49.0'
+
+    // tensorflow-lite-support убран: из него использовался единственный вызов
+    // FileUtil.loadMappedFile, теперь он заменён на ModelStore.materializeMapped.
+    // Минус одна библиотека в dex — сборка легче, APK меньше.
+}

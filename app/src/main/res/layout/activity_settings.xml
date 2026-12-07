@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Модель детекции"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Выбери модель. Для запуска QNN-модели best_qnn.onnx выбери пункт QNN HTP, затем запусти оверлей с главного экрана."
+            android:textSize="14sp"
+            android:layout_marginBottom="18dp"/>
+
+        <RadioGroup
+            android:id="@+id/radio_group_models"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/radio_n"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="YOLO11n INT8 250F — быстрее, по умолчанию" />
+
+            <RadioButton
+                android:id="@+id/radio_s"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="YOLO11s INT8 250F — тяжелее, точнее" />
+
+            <RadioButton
+                android:id="@+id/radio_m"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="YOLO11n CS v2 Float32 — QNN HTP (4 класса), отдельный запуск" />
+
+            <RadioButton
+                android:id="@+id/radio_l"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Резерв под custom model L" />
+
+            <RadioButton
+                android:id="@+id/radio_x"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Резерв под custom model X" />
+
+        </RadioGroup>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#333333"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="24dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ускоритель ИИ"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Эти режимы относятся только к TFLite-моделям. QNN HTP для best_qnn.onnx запускается отдельно и не использует NNAPI или CPU fallback."
+            android:textSize="14sp"
+            android:layout_marginBottom="18dp"/>
+
+        <RadioGroup
+            android:id="@+id/radio_group_backend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/radio_backend_nnapi_accel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="NNAPI ACCEL / NPU-DSP, максимум" />
+
+            <RadioButton
+                android:id="@+id/radio_backend_nnapi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="NNAPI совместимый режим" />
+
+            <RadioButton
+                android:id="@+id/radio_backend_cpu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="CPU / стабильный режим" />
+
+            <RadioButton
+                android:id="@+id/radio_backend_xnnpack"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="XNNPACK / быстрый CPU (нативный путь)" />
+
+        </RadioGroup>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#333333"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="24dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Частота опроса экрана"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="По умолчанию стоит максимальная скорость: 0 мс — каждый доступный кадр. Если FPS проседает или телефон греется — выбери 16/33/50 мс или реже. Лишние кадры всё равно пропускаются, если ИИ ещё занят."
+            android:textSize="14sp"
+            android:layout_marginBottom="18dp"/>
+
+        <RadioGroup
+            android:id="@+id/radio_group_interval"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/radio_interval_0"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Каждый доступный кадр (0 мс)" />
+
+            <RadioButton
+                android:id="@+id/radio_interval_16"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Очень часто — 16 мс (~60 FPS)" />
+
+            <RadioButton
+                android:id="@+id/radio_interval_33"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Нормально — 33 мс (~30 FPS)" />
+
+            <RadioButton
+                android:id="@+id/radio_interval_50"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Средне — 50 мс (~20 FPS)" />
+
+            <RadioButton
+                android:id="@+id/radio_interval_100"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Реже — 100 мс (~10 FPS)" />
+
+            <RadioButton
+                android:id="@+id/radio_interval_180"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Экономно — 180 мс (~5 FPS)" />
+
+            <RadioButton
+                android:id="@+id/radio_interval_250"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Очень экономно — 250 мс (~4 FPS)" />
+
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Тест TFLite-бэкендов"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Сравнивает только существующие TFLite-режимы: XNNPACK, NNAPI и CPU. QNN-модель проверяется отдельной кнопкой ниже."
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btn_benchmark"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Тест TFLite-бэкендов" />
+
+        <TextView
+            android:id="@+id/text_benchmark_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Отдельный тест модели best_qnn.onnx на QNN HTP. CPU fallback выключен; если HTP недоступен, тест покажет ошибку."
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btn_benchmark_qnn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="ТЕСТ НОВОЙ МОДЕЛИ QNN HTP" />
+
+        <TextView
+            android:id="@+id/text_qnn_benchmark_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+</ScrollView>
